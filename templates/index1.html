@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palm Prix-Racing World</title>
+    <style>
+        :root {
+            --sky-blue: #87CEEB;
+            --road-grey: #444;
+            --grass-green: #5eb345;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial Rounded MT Bold', 'Helvetica', sans-serif;
+            background-color: var(--sky-blue);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .hero { text-align: center; z-index: 20; }
+        
+    h1 {
+    font-size: 5rem;
+    text-transform: uppercase;
+    font-family: 'Arial Rounded MT Bold', sans-serif;
+    
+    /* This makes the smooth transition happen over 4 seconds */
+    animation: colorFade 4s ease-in-out infinite;
+    
+    /* Black shadow for depth so it's readable when it turns white */
+    text-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+    
+    margin-bottom: 20px;
+}
+
+@keyframes colorFade {
+    0%   { color: #13c533; } /* Start Red */
+    50%  { color: #FFFFFF; } /* Fade to White */
+    100% { color: #ce2727; } /* Fade back to Red */
+}
+
+        /* Loading Area */
+        #loading-container {
+            width: 300px;
+            background: #fff;
+            border: 5px solid #000;
+            border-radius: 25px;
+            padding: 5px;
+            margin: 0 auto;
+        }
+        #loading-bar {
+            height: 30px;
+            width: 0%;
+            background: linear-gradient(90deg, #FF4500, #FFD700);
+            border-radius: 15px;
+        }
+
+        /* Action Zone */
+        .action-zone {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Wave Your Hand Instruction */
+        .instruction-text {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-top: -10px;
+            letter-spacing: 1px;
+        }
+
+        #playBtn {
+            padding: 20px 60px;
+            font-size: 2.5rem;
+            background-color: #32CD32;
+            color: white;
+            border: 6px solid #000;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 0 #228B22;
+            animation: buttonPop 1.2s ease-in-out infinite;
+            transition: transform 0.2s;
+        }
+
+        @keyframes buttonPop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Hand Hint */
+        .hand-icon {
+            font-size: 4.5rem;
+            animation: wave-hand 1.5s ease-in-out infinite;
+        }
+
+        @keyframes wave-hand {
+            0%, 100% { transform: translateX(-25px) rotate(-15deg); }
+            50% { transform: translateX(25px) rotate(15deg); }
+        }
+
+        /* Environment Layers */
+        .grass {
+            position: absolute;
+            bottom: 140px;
+            width: 100%;
+            height: 60px;
+            background-color: var(--grass-green);
+            z-index: 1;
+        }
+
+        .road {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 140px;
+            background-color: var(--road-grey);
+            border-top: 6px solid #333;
+            z-index: 5;
+        }
+
+        .stripes {
+            width: 100%;
+            height: 10px;
+            background: repeating-linear-gradient(90deg, #fff, #fff 50px, transparent 50px, transparent 100px);
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .tree { position: absolute; bottom: 150px; font-size: 80px; z-index: 2; }
+        .t1 { left: 8%; }
+        .t2 { left: 22%; font-size: 65px; }
+        .t3 { right: 12%; }
+        .t4 { right: 28%; font-size: 75px; }
+        
+        /* Cloud styling and movement */
+.cloud {
+    position: absolute;
+    font-size: 100px;
+    color: white;
+    z-index: 0; /* Keeps them behind trees and UI */
+    opacity: 0.7;
+    animation: drift linear infinite;
+}
+
+@keyframes drift {
+    from { left: -200px; }
+    to { left: 110%; }
+}
+
+/* Different positions and speeds for each cloud */
+.c1 { top: 8%; animation-duration: 20s; }
+.c2 { top: 22%; animation-duration: 35s; font-size: 120px; opacity: 0.5; }
+.c3 { top: 15%; animation-duration: 25s; font-size: 80px; }
+
+.instruction-panel {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.9); /* White with slight transparency */
+    padding: 15px;
+    border: 4px solid #000;
+    border-radius: 15px;
+    z-index: 100;
+    width: 220px;
+    font-size: 0.9rem;
+    box-shadow: 5px 5px 0px rgba(0,0,0,0.2);
+}
+
+.instruction-panel h3 {
+    margin: 0 0 10px 0;
+    text-align: center;
+    color: #FF4500;
+    text-decoration: underline;
+}
+
+.instruction-panel ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.instruction-panel li {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    color: #333;
+}
+
+.instruction-panel .emoji {
+    font-size: 1.5rem;
+}
+
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Wave & Wheel</h1>
+        
+        <div id="loading-area">
+            <div id="loading-container">
+                <div id="loading-bar"></div>
+            </div>
+            <p style="color: white; font-weight: bold; margin-top: 10px;">LOADING... <span id="percent">0%</span></p>
+        </div>
+
+        <div class="action-zone" id="actionZone">
+            <div class="hand-icon">✋</div>
+            <div class="instruction-text">WAVE YOUR HAND TO STEER!</div>
+            <button id="playBtn" onclick="startGame()">PLAY!</button>
+
+        </div>
+    </div>
+
+    <div class="tree t1">🌳</div>
+    <div class="tree t2">🌲</div>
+    <div class="tree t3">🌳</div>
+    <div class="tree t4">🌲</div>
+    <div class="tree t5">🌲</div>
+    <div class="tree t6">🌲</div>
+    <div class="grass"></div>
+    <div class="road"><div class="stripes"></div></div>
+    <div class="cloud c1">☁️</div>
+<div class="cloud c2">☁️</div>
+<div class="cloud c3">☁️</div>
+
+<div class="instruction-panel">
+    <h3>HOW TO PLAY</h3>
+    <ul>
+        <li><span class="emoji">☝🏼</span> Speed Up (Fast)</li>
+        <li><span class="emoji">✌🏼</span> Speed Down (Slow)</li>
+        <li><span class="emoji">✊🏼</span> Hold for Shield</li>
+        <li><span class="emoji">👍🏼</span> Nitro Boost!</li>
+        <li><span class="emoji">🖐🏼</span> Steer Left/Right</li>
+    </ul>
+</div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const bar = document.getElementById('loading-bar');
+            const percentText = document.getElementById('percent');
+            const loadingArea = document.getElementById('loading-area');
+            const actionZone = document.getElementById('actionZone');
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress++;
+                bar.style.width = progress + '%';
+                percentText.innerText = progress + '%';
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    loadingArea.style.display = 'none';
+                    actionZone.style.display = 'flex';
+                }
+            }, 30);
+        });
+    </script>
+<script>
+function startGame() {
+    fetch("/start-game");
+
+    // optional UX improvements
+    const btn = document.getElementById("playBtn");
+    btn.disabled = true;
+    btn.innerText = "STARTING...";
+    btn.style.opacity = "0.7";
+}
+</script>
+
+</body>
+</html>
